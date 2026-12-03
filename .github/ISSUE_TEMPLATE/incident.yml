@@ -1,0 +1,11 @@
+name: Incident or anomaly
+description: Report an operational incident or an anomaly
+title: "[Incident] "
+body:
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: What happened, when, who noticed, what was done
+    validations:
+      required: true

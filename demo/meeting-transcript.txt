@@ -1,0 +1,11 @@
+Ops weekly, 25 Nov (synthetic transcript)
+Alex: The nightly load was three hours late on Tuesday again.
+Sam: Platform think it's the new vendor connector. They'll know by Friday.
+Priya: Then let's decide today: we keep the old connector until the fix is confirmed.
+Alex: Agreed. I'll tell the dashboard users.
+Jordan: Who is updating the runbook for late loads?
+Sam: Not me, I'm on leave next week.
+Priya: Let's come back to that. Next item: finance want the Q4 milestones.
+Priya: I'll send them by Monday.
+Jordan: And I'll book the team-lead training for the week after.
+Alex: Decision noted: no new reporting requests until the KPI migration is done.

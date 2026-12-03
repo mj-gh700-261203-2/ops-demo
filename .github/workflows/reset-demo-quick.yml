@@ -1,0 +1,49 @@
+# Quick reset between demos, no terminal: closes issues and pull requests made
+# live in demos, cancels runs, re-enables workflows. It doesn't restore files or
+# delete the Demo board: for a full reset run scripts/reset-demo.sh ORG.
+name: reset-demo-quick
+on: workflow_dispatch
+permissions:
+  actions: write
+  issues: write
+  pull-requests: write
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Only the trainer may run this
+        run: |
+          p=$(gh api "repos/$R/collaborators/${{ github.actor }}/permission" -q .permission)
+          [ "$p" = admin ] || { echo "Only an admin may run this."; exit 1; }
+      - name: Close demo issues and draft status issues
+        run: |
+          for l in demo draft; do
+            for n in $(gh issue list -R "$R" --state open --label "$l" --json number -q '.[].number'); do
+              gh issue edit "$n" -R "$R" --remove-label approved >/dev/null 2>&1 || true
+              gh issue close "$n" -R "$R" --reason "not planned" && echo "closed #$n"
+            done
+          done
+      - name: Remove summaries from the incident (demo 9)
+        run: |
+          for n in $(gh issue list -R "$R" --state open --label summarise --json number -q '.[].number'); do
+            gh issue edit "$n" -R "$R" --remove-label summarise,sev-1,sev-2,sev-3,needs-engineer-review >/dev/null 2>&1 || true
+            echo "reset labels on #$n"
+          done
+      - name: Close agent pull requests
+        run: |
+          for n in $(gh pr list -R "$R" --state open --json number,headRefName -q '.[] | select(.headRefName|startswith("copilot/")) | .number'); do
+            gh pr close "$n" -R "$R" --delete-branch && echo "closed PR #$n"
+          done
+      - name: Cancel runs and re-enable workflows
+        run: |
+          for s in in_progress queued waiting; do
+            for id in $(gh run list -R "$R" --status "$s" --json databaseId,workflowName -q '.[] | select(.workflowName!="reset-demo-quick") | .databaseId'); do
+              gh run cancel "$id" -R "$R" && echo "cancelled $id"
+            done
+          done
+          gh workflow list -R "$R" --all --json state,path -q '.[] | select(.state!="active") | .path' | while read -r wf; do
+            gh workflow enable "$(basename "$wf")" -R "$R" && echo "enabled $(basename "$wf")"
+          done

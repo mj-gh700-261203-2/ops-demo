@@ -1,0 +1,18 @@
+name: Release gate (environment demo)
+# The release job waits until a required reviewer of the "release" environment
+# approves it. Used on slide 76.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Release notes and change record prepared."
+  release:
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - run: echo "Approved by a required reviewer. Releasing (demo only, nothing is deployed)."

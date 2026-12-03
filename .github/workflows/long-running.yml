@@ -1,0 +1,16 @@
+name: Long-running job (cancel demo)
+# Plain GitHub Actions, no AI: cancelling it costs nothing. Used on slide 80.
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Process 60 batches
+        run: |
+          for i in $(seq 1 60); do
+            echo "Batch $i of 60: processing..."
+            sleep 10
+          done
