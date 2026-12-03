@@ -13,5 +13,5 @@
 | Normal | Within 3 working days |
 
 ## Contacts
-- Programme office: programme-office@example.com
+- Programme office: programme-office@example.com (Mon-Fri, 08:00-17:00 CET)
 - Out of hours: see the on-call runbook in the wiki.
